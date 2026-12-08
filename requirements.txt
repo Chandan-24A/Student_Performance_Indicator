@@ -4,5 +4,7 @@ matplotlib
 seaborn
 scikit-learn
 jupyter
+catboost
+xgboost
 
--e .
+#-e .

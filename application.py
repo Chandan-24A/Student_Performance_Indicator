@@ -6,7 +6,7 @@ import pandas as pd
 from sklearn.preprocessing import StandardScaler
 from src.pipeline.predict_pipeline import PredictPipeline,CustomData
 
-application = Flask(__name__, template_folder='templetes')
+application = Flask(__name__)
 app = application
 
 #Route for a home page

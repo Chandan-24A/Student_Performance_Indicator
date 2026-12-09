@@ -1,0 +1,855 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Predict Math Score — Student Performance Indicator</title>
+  <style>
+    :root {
+      --bg: #f6f7f9;
+      --surface: #ffffff;
+      --surface-subtle: #f0f4f8;
+      --text: #111827;
+      --text-muted: #4b5563;
+      --border: #767676;
+      --border-soft: #d1d5db;
+      --primary: #0b57d0;
+      --primary-hover: #0842a0;
+      --primary-soft: #e8f0fe;
+      --error: #d93025;
+      --error-bg: #fce8e6;
+      --success: #188038;
+      --success-bg: #e6f4ea;
+      --radius: 0.75rem;
+      --shadow: 0 1px 3px rgb(17 24 39 / 0.08), 0 8px 24px rgb(17 24 39 / 0.05);
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scrollbar-gutter: stable;
+    }
+
+    body {
+      margin: 0;
+      min-block-size: 100dvb;
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      line-height: 1.5;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 10% 8%, rgb(11 87 208 / 0.07), transparent 36%),
+        var(--bg);
+    }
+
+    .container {
+      inline-size: min(100% - 2rem, 68rem);
+      margin-inline: auto;
+    }
+
+    .visually-hidden:where(:not(:focus-within, :active)) {
+      position: absolute !important;
+      clip-path: inset(50%) !important;
+      overflow: hidden !important;
+      width: 1px !important;
+      height: 1px !important;
+      margin: -1px !important;
+      padding: 0 !important;
+      border: 0 !important;
+      white-space: nowrap !important;
+    }
+
+    /* Header */
+    .site-header {
+      background: rgb(255 255 255 / 0.92);
+      backdrop-filter: blur(8px);
+      border-block-end: 1px solid var(--border-soft);
+      position: sticky;
+      inset-block-start: 0;
+      z-index: 10;
+    }
+
+    .nav-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: safe center;
+      justify-content: space-between;
+      gap: 1rem;
+      padding-block: 0.875rem;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.625rem;
+      font-weight: 700;
+      font-size: 1.05rem;
+      color: var(--text);
+      text-decoration: none;
+    }
+
+    .brand-badge {
+      display: grid;
+      place-items: center;
+      inline-size: 2.125rem;
+      block-size: 2.125rem;
+      border-radius: 0.5rem;
+      background: var(--primary);
+      color: #ffffff;
+      font-size: 0.9rem;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+    }
+
+    .nav-links {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem;
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    .nav-link {
+      display: inline-flex;
+      align-items: center;
+      min-block-size: 44px;
+      padding-inline: 0.875rem;
+      border-radius: 0.5rem;
+      color: var(--text-muted);
+      text-decoration: none;
+      font-weight: 500;
+    }
+
+    .nav-link:hover {
+      background: var(--surface-subtle);
+      color: var(--text);
+    }
+
+    .nav-link[aria-current="page"] {
+      color: var(--primary);
+      background: var(--primary-soft);
+      font-weight: 600;
+    }
+
+    /* Layout */
+    .page-main {
+      padding-block: 2rem 3.5rem;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1.75rem;
+      align-items: start;
+    }
+
+    @media (min-width: 56rem) {
+      .page-main {
+        grid-template-columns: 1.35fr 0.85fr;
+      }
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius);
+      padding: clamp(1.25rem, 3vw, 2rem);
+      box-shadow: var(--shadow);
+    }
+
+    .page-title {
+      margin: 0 0 0.5rem;
+      font-size: clamp(1.5rem, 3vw, 2rem);
+      line-height: 1.2;
+    }
+
+    .page-subtitle {
+      margin: 0 0 1.5rem;
+      color: var(--text-muted);
+    }
+
+    /* Fieldsets & Form Controls */
+    .form-section {
+      border: 1px solid var(--border-soft);
+      border-radius: 0.625rem;
+      padding: 1.25rem;
+      margin: 0 0 1.5rem;
+    }
+
+    .form-section > legend {
+      padding-inline: 0.5rem;
+      font-weight: 700;
+      font-size: 1.05rem;
+      color: var(--text);
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 0.35rem;
+      margin-block-end: 1.35rem;
+    }
+
+    .field:last-child {
+      margin-block-end: 0;
+    }
+
+    label,
+    .radio-fieldset > legend {
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .required-mark {
+      color: var(--error);
+    }
+
+    .hint {
+      display: block;
+      color: var(--text-muted);
+      font-size: 0.875rem;
+    }
+
+    input[type="number"],
+    select {
+      font: inherit;
+      font-size: max(1rem, 1em);
+      inline-size: 100%;
+      min-block-size: 48px;
+      padding: 0.625rem 0.875rem;
+      color: var(--text);
+      background-color: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 0.5rem;
+      transition: border-color 150ms ease, background-color 150ms ease;
+    }
+
+    select {
+      appearance: none;
+      padding-inline-end: 2.5rem;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='%23111827' viewBox='0 0 16 16'%3E%3Cpath d='M4.22 6.22a.75.75 0 0 1 1.06 0L8 8.94l2.72-2.72a.75.75 0 1 1 1.06 1.06l-3.25 3.25a.75.75 0 0 1-1.06 0L4.22 7.28a.75.75 0 0 1 0-1.06Z'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 0.875rem center;
+    }
+
+    /* Radio Groups (2 mutually exclusive options) */
+    .radio-fieldset {
+      border: 0;
+      padding: 0;
+      margin: 0 0 1.35rem;
+    }
+
+    .radio-fieldset > legend {
+      margin-block-end: 0.5rem;
+    }
+
+    .radio-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+    }
+
+    .radio-option {
+      flex: 1 1 10rem;
+      display: flex;
+      align-items: center;
+      gap: 0.625rem;
+      min-block-size: 48px;
+      padding: 0.625rem 0.875rem;
+      border: 1.5px solid var(--border);
+      border-radius: 0.5rem;
+      background: var(--surface);
+      cursor: pointer;
+      font-weight: 500;
+    }
+
+    .radio-option input[type="radio"] {
+      inline-size: 1.15rem;
+      block-size: 1.15rem;
+      margin: 0;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
+    .radio-option:has(input[type="radio"]:checked) {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    /* Focus-visible indicators */
+    :is(input, select, button, a):focus-visible {
+      outline: 3px solid var(--primary);
+      outline-offset: 2px;
+    }
+
+    /* Validation States (after interaction only) */
+    .error-msg {
+      display: none;
+      color: var(--error);
+      font-size: 0.875rem;
+      font-weight: 500;
+      margin-block-start: 0.25rem;
+    }
+
+    :is(input[type="number"], select):is(:user-invalid, .user-invalid-fallback) {
+      border-color: var(--error);
+      background-color: var(--error-bg);
+    }
+
+    :is(input[type="number"], select):is(:user-invalid, .user-invalid-fallback) + .error-msg {
+      display: block;
+    }
+
+    :is(input[type="number"], select):is(:user-valid, .user-valid-fallback) {
+      border-color: var(--success);
+    }
+
+    .radio-group:has(input[type="radio"]:is(:user-invalid, .user-invalid-fallback)) .radio-option {
+      border-color: var(--error);
+      background-color: var(--error-bg);
+    }
+
+    .radio-group:has(input[type="radio"]:is(:user-invalid, .user-invalid-fallback)) + .error-msg {
+      display: block;
+    }
+
+    @media (pointer: coarse) {
+      input[type="number"],
+      select,
+      .radio-option {
+        min-block-size: 52px;
+      }
+    }
+
+    /* Buttons */
+    .form-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.875rem;
+      align-items: center;
+    }
+
+    .btn-primary,
+    .btn-secondary {
+      font: inherit;
+      font-size: 1rem;
+      font-weight: 600;
+      min-block-size: 48px;
+      padding: 0.625rem 1.375rem;
+      border-radius: 0.625rem;
+      cursor: pointer;
+      transition: background-color 150ms ease, border-color 150ms ease;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #ffffff;
+      border: 1px solid var(--primary);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--primary-hover);
+      border-color: var(--primary-hover);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.7;
+      cursor: progress;
+    }
+
+    .btn-secondary {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .btn-secondary:hover {
+      background: var(--surface-subtle);
+    }
+
+    /* Result / Sidebar Panel */
+    .sidebar {
+      display: grid;
+      gap: 1.25rem;
+    }
+
+    @media (min-width: 56rem) {
+      .sidebar {
+        position: sticky;
+        inset-block-start: 5.5rem;
+      }
+    }
+
+    .result-card {
+      border: 2px solid var(--success);
+      background: var(--success-bg);
+      border-radius: var(--radius);
+      padding: 1.5rem;
+    }
+
+    .result-label {
+      margin: 0 0 0.25rem;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--success);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .result-value {
+      margin: 0;
+      font-size: clamp(2rem, 5vw, 2.75rem);
+      font-weight: 800;
+      line-height: 1.1;
+      color: var(--text);
+    }
+
+    .result-note {
+      margin: 0.625rem 0 0;
+      color: var(--text-muted);
+      font-size: 0.925rem;
+    }
+
+    .guide-list {
+      margin: 0.75rem 0 0;
+      padding-inline-start: 1.25rem;
+      color: var(--text-muted);
+      display: grid;
+      gap: 0.5rem;
+      font-size: 0.95rem;
+    }
+
+    /* Footer */
+    .site-footer {
+      border-block-start: 1px solid var(--border-soft);
+      background: var(--surface);
+      padding-block: 1.25rem;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+    }
+
+    .footer-inner {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      input[type="number"],
+      select,
+      .btn-primary,
+      .btn-secondary {
+        transition: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container nav-bar">
+      <a class="brand" href="{{ url_for('index') }}">
+        <span class="brand-badge" aria-hidden="true">SP</span>
+        <span>Student Performance</span>
+      </a>
+      <nav aria-label="Primary navigation">
+        <ul class="nav-links">
+          <li><a class="nav-link" href="{{ url_for('index') }}">Home</a></li>
+          <li><a class="nav-link" href="{{ url_for('predict_datapoint') }}" aria-current="page">Predict Math Score</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container page-main">
+    <section class="panel" aria-labelledby="prediction-form-heading">
+      <h1 class="page-title" id="prediction-form-heading">Student Exam Performance Prediction</h1>
+      <p class="page-subtitle">
+        Complete all required fields below (<span class="required-mark" aria-hidden="true">*</span>) to predict the student's mathematics score.
+      </p>
+
+      <form id="prediction-form" action="{{ url_for('predict_datapoint') }}" method="POST" aria-labelledby="prediction-form-heading">
+        <fieldset class="form-section">
+          <legend>Student Background</legend>
+
+          <fieldset class="radio-fieldset">
+            <legend>Gender <span class="required-mark" aria-hidden="true">*</span></legend>
+            <div class="radio-group">
+              <label class="radio-option" for="gender-female">
+                <input
+                  type="radio"
+                  id="gender-female"
+                  name="gender"
+                  value="female"
+                  required
+                  data-error="gender-error"
+                  {% if request.form.get('gender') == 'female' %}checked{% endif %}
+                >
+                <span>Female</span>
+              </label>
+              <label class="radio-option" for="gender-male">
+                <input
+                  type="radio"
+                  id="gender-male"
+                  name="gender"
+                  value="male"
+                  data-error="gender-error"
+                  {% if request.form.get('gender') == 'male' %}checked{% endif %}
+                >
+                <span>Male</span>
+              </label>
+            </div>
+            <div id="gender-error" class="error-msg">
+              <span role="img" aria-label="Error">⚠</span> Please select a gender.
+            </div>
+          </fieldset>
+
+          <div class="field">
+            <label for="ethnicity">Race / Ethnicity <span class="required-mark" aria-hidden="true">*</span></label>
+            <select id="ethnicity" name="ethnicity" required data-error="ethnicity-error">
+              <option value="" disabled {% if not request.form.get('ethnicity') %}selected{% endif %}>Select race or ethnicity...</option>
+              <option value="group A" {% if request.form.get('ethnicity') == 'group A' %}selected{% endif %}>Group A</option>
+              <option value="group B" {% if request.form.get('ethnicity') == 'group B' %}selected{% endif %}>Group B</option>
+              <option value="group C" {% if request.form.get('ethnicity') == 'group C' %}selected{% endif %}>Group C</option>
+              <option value="group D" {% if request.form.get('ethnicity') == 'group D' %}selected{% endif %}>Group D</option>
+              <option value="group E" {% if request.form.get('ethnicity') == 'group E' %}selected{% endif %}>Group E</option>
+            </select>
+            <div id="ethnicity-error" class="error-msg">
+              <span role="img" aria-label="Error">⚠</span> Please choose a race or ethnicity group.
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="parental-education">Parental Level of Education <span class="required-mark" aria-hidden="true">*</span></label>
+            <select id="parental-education" name="parental_level_of_education" required data-error="parental-education-error">
+              <option value="" disabled {% if not request.form.get('parental_level_of_education') %}selected{% endif %}>Select highest parental education...</option>
+              <option value="some high school" {% if request.form.get('parental_level_of_education') == 'some high school' %}selected{% endif %}>Some high school</option>
+              <option value="high school" {% if request.form.get('parental_level_of_education') == 'high school' %}selected{% endif %}>High school</option>
+              <option value="some college" {% if request.form.get('parental_level_of_education') == 'some college' %}selected{% endif %}>Some college</option>
+              <option value="associate's degree" {% if request.form.get('parental_level_of_education') == "associate's degree" %}selected{% endif %}>Associate's degree</option>
+              <option value="bachelor's degree" {% if request.form.get('parental_level_of_education') == "bachelor's degree" %}selected{% endif %}>Bachelor's degree</option>
+              <option value="master's degree" {% if request.form.get('parental_level_of_education') == "master's degree" %}selected{% endif %}>Master's degree</option>
+            </select>
+            <div id="parental-education-error" class="error-msg">
+              <span role="img" aria-label="Error">⚠</span> Please select the parental level of education.
+            </div>
+          </div>
+
+          <fieldset class="radio-fieldset">
+            <legend>Lunch Plan <span class="required-mark" aria-hidden="true">*</span></legend>
+            <div class="radio-group">
+              <label class="radio-option" for="lunch-standard">
+                <input
+                  type="radio"
+                  id="lunch-standard"
+                  name="lunch"
+                  value="standard"
+                  required
+                  data-error="lunch-error"
+                  {% if request.form.get('lunch') == 'standard' %}checked{% endif %}
+                >
+                <span>Standard</span>
+              </label>
+              <label class="radio-option" for="lunch-reduced">
+                <input
+                  type="radio"
+                  id="lunch-reduced"
+                  name="lunch"
+                  value="free/reduced"
+                  data-error="lunch-error"
+                  {% if request.form.get('lunch') == 'free/reduced' %}checked{% endif %}
+                >
+                <span>Free / Reduced</span>
+              </label>
+            </div>
+            <div id="lunch-error" class="error-msg">
+              <span role="img" aria-label="Error">⚠</span> Please select a lunch plan.
+            </div>
+          </fieldset>
+
+          <fieldset class="radio-fieldset">
+            <legend>Test Preparation Course <span class="required-mark" aria-hidden="true">*</span></legend>
+            <div class="radio-group">
+              <label class="radio-option" for="prep-none">
+                <input
+                  type="radio"
+                  id="prep-none"
+                  name="test_preparation_course"
+                  value="none"
+                  required
+                  data-error="prep-error"
+                  {% if request.form.get('test_preparation_course') == 'none' %}checked{% endif %}
+                >
+                <span>None</span>
+              </label>
+              <label class="radio-option" for="prep-completed">
+                <input
+                  type="radio"
+                  id="prep-completed"
+                  name="test_preparation_course"
+                  value="completed"
+                  data-error="prep-error"
+                  {% if request.form.get('test_preparation_course') == 'completed' %}checked{% endif %}
+                >
+                <span>Completed</span>
+              </label>
+            </div>
+            <div id="prep-error" class="error-msg">
+              <span role="img" aria-label="Error">⚠</span> Please select test preparation course status.
+            </div>
+          </fieldset>
+        </fieldset>
+
+        <fieldset class="form-section">
+          <legend>Exam Scores</legend>
+
+          <div class="field">
+            <label for="reading-score">Reading Score <span class="required-mark" aria-hidden="true">*</span></label>
+            <span id="reading-hint" class="hint">Enter a score from 0 to 100.</span>
+            <input
+              type="number"
+              id="reading-score"
+              name="reading_score"
+              min="0"
+              max="100"
+              step="any"
+              inputmode="decimal"
+              enterkeyhint="next"
+              required
+              aria-describedby="reading-hint"
+              data-error="reading-error"
+              value="{{ request.form.get('reading_score', '') }}"
+            >
+            <div id="reading-error" class="error-msg">
+              <span role="img" aria-label="Error">⚠</span> Enter a valid reading score between 0 and 100.
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="writing-score">Writing Score <span class="required-mark" aria-hidden="true">*</span></label>
+            <span id="writing-hint" class="hint">Enter a score from 0 to 100.</span>
+            <input
+              type="number"
+              id="writing-score"
+              name="writing_score"
+              min="0"
+              max="100"
+              step="any"
+              inputmode="decimal"
+              enterkeyhint="done"
+              required
+              aria-describedby="writing-hint"
+              data-error="writing-error"
+              value="{{ request.form.get('writing_score', '') }}"
+            >
+            <div id="writing-error" class="error-msg">
+              <span role="img" aria-label="Error">⚠</span> Enter a valid writing score between 0 and 100.
+            </div>
+          </div>
+        </fieldset>
+
+        <div class="form-actions">
+          <button type="submit" id="submit-btn" class="btn-primary">Predict Math Score</button>
+          <button type="reset" class="btn-secondary">Reset</button>
+        </div>
+      </form>
+    </section>
+
+    <aside class="sidebar" aria-label="Prediction output and input notes">
+      {% if results is defined and results is not none %}
+      <section class="result-card" role="status" aria-live="polite">
+        <p class="result-label">Predicted Math Score</p>
+        <p class="result-value">{{ "%.2f"|format(results|float) }} / 100</p>
+        <p class="result-note">
+          Estimated from the selected student profile and reading/writing scores.
+        </p>
+      </section>
+      {% endif %}
+
+      <section class="panel" aria-labelledby="guide-heading">
+        <h2 id="guide-heading" style="margin: 0; font-size: 1.15rem;">Input Reference</h2>
+        <ul class="guide-list">
+          <li><strong>Categorical values</strong> match the exact categories used during model training (<code>OneHotEncoder</code>).</li>
+          <li><strong>Reading &amp; Writing scores</strong> are numeric inputs from <code>0</code> to <code>100</code>.</li>
+          <li><strong>Target</strong> predicted by the pipeline is the student's <strong>Math Score</strong>.</li>
+        </ul>
+      </section>
+    </aside>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>Student Exam Performance Indicator</span>
+      <a href="{{ url_for('index') }}">Back to Home</a>
+    </div>
+  </footer>
+
+  <script>
+    (() => {
+      const form = document.getElementById('prediction-form');
+      const submitBtn = document.getElementById('submit-btn');
+      if (!form) return;
+
+      const linkError = (el, shown) => {
+        const errorId = el.dataset.error;
+        if (!errorId) return;
+        const ids = (el.getAttribute('aria-describedby') || '')
+          .split(/\s+/)
+          .filter((id) => id && id !== errorId);
+        if (shown) ids.push(errorId);
+        if (ids.length) el.setAttribute('aria-describedby', ids.join(' '));
+        else el.removeAttribute('aria-describedby');
+      };
+
+      const announcer = document.createElement('div');
+      announcer.setAttribute('aria-live', 'polite');
+      announcer.classList.add('visually-hidden');
+      document.body.append(announcer);
+      let announceTimer;
+      let announcedField;
+
+      const spokenText = (node) => {
+        const copy = node.cloneNode(true);
+        copy.querySelectorAll('[aria-hidden="true"]').forEach((n) => n.remove());
+        copy.querySelectorAll('[role="img"][aria-label]').forEach((n) => {
+          n.replaceWith(`${n.getAttribute('aria-label')}: `);
+        });
+        return copy.textContent.replace(/\s+/g, ' ').trim();
+      };
+
+      const announceError = (el) => {
+        const error = document.getElementById(el.dataset.error);
+        if (!error) return;
+        const label = el.labels?.[0] ? `${spokenText(el.labels[0])}: ` : '';
+        clearTimeout(announceTimer);
+        announcer.textContent = '';
+        announcedField = el;
+        announceTimer = setTimeout(() => {
+          announcer.textContent = label + spokenText(error);
+        }, 500);
+      };
+
+      // Fallback for browsers without :user-invalid
+      const supportsUserInvalid = CSS.supports('selector(:user-invalid)');
+      const dirtyState = new WeakMap();
+
+      const updateFallbackState = (el) => {
+        const isValid = el.validity.valid;
+        el.classList.toggle('user-invalid-fallback', !isValid);
+        el.classList.toggle('user-valid-fallback', isValid);
+      };
+
+      const flagged = new WeakSet();
+      const announced = new WeakSet();
+
+      const syncAria = (el, announce = false) => {
+        if (!el.matches?.('input, select, textarea')) return;
+        const invalid = supportsUserInvalid
+          ? el.matches(':user-invalid')
+          : el.classList.contains('user-invalid-fallback');
+
+        if (invalid) {
+          if (announce && !announced.has(el)) {
+            announceError(el);
+            announced.add(el);
+          }
+          el.setAttribute('aria-invalid', 'true');
+          linkError(el, true);
+          flagged.add(el);
+        } else if (flagged.has(el) || el.getAttribute('aria-invalid') !== 'true') {
+          el.setAttribute('aria-invalid', 'false');
+          linkError(el, false);
+          flagged.delete(el);
+          announced.delete(el);
+          if (announcedField === el) {
+            clearTimeout(announceTimer);
+            announcer.textContent = '';
+          }
+        }
+      };
+
+      form.querySelectorAll('input, select, textarea').forEach((el) => syncAria(el));
+
+      form.addEventListener('blur', (e) => {
+        if (!supportsUserInvalid && e.target.checkValidity) {
+          const state = dirtyState.get(e.target) || { hasInteracted: false, hasBlurred: false };
+          state.hasBlurred = true;
+          dirtyState.set(e.target, state);
+          if (state.hasInteracted) updateFallbackState(e.target);
+        }
+        syncAria(e.target, true);
+      }, true);
+
+      form.addEventListener('input', (e) => {
+        if (!supportsUserInvalid && e.target.checkValidity) {
+          const state = dirtyState.get(e.target) || { hasInteracted: false, hasBlurred: false };
+          state.hasInteracted = true;
+          dirtyState.set(e.target, state);
+          if (state.hasBlurred) updateFallbackState(e.target);
+        }
+        if (e.target.hasAttribute('aria-invalid')) syncAria(e.target);
+      });
+
+      form.addEventListener('change', (e) => {
+        if (!supportsUserInvalid && e.target.checkValidity) {
+          const state = dirtyState.get(e.target) || { hasInteracted: false, hasBlurred: false };
+          state.hasInteracted = true;
+          dirtyState.set(e.target, state);
+          if (state.hasBlurred || e.target.type === 'radio' || e.target.tagName === 'SELECT') {
+            updateFallbackState(e.target);
+          }
+        }
+        if (e.target.type === 'radio' && e.target.name) {
+          form.querySelectorAll(`input[type="radio"][name="${CSS.escape(e.target.name)}"]`).forEach((radio) => {
+            if (!supportsUserInvalid) updateFallbackState(radio);
+            syncAria(radio, radio === e.target);
+          });
+          return;
+        }
+        syncAria(e.target, true);
+      }, true);
+
+      form.addEventListener('invalid', (e) => {
+        if (!supportsUserInvalid && e.target.checkValidity) {
+          dirtyState.set(e.target, { hasInteracted: true, hasBlurred: true });
+          updateFallbackState(e.target);
+        }
+        announced.add(e.target);
+        syncAria(e.target);
+      }, true);
+
+      form.addEventListener('submit', (e) => {
+        if (!form.checkValidity()) {
+          e.preventDefault();
+          const firstInvalid = form.querySelector(':invalid');
+          if (firstInvalid) firstInvalid.focus();
+          return;
+        }
+        if (submitBtn) {
+          submitBtn.disabled = true;
+          submitBtn.textContent = 'Predicting...';
+        }
+      });
+
+      form.addEventListener('reset', () => {
+        if (submitBtn) {
+          submitBtn.disabled = false;
+          submitBtn.textContent = 'Predict Math Score';
+        }
+        setTimeout(() => {
+          [...form.elements].forEach((el) => {
+            dirtyState.delete(el);
+            el.classList.remove('user-invalid-fallback', 'user-valid-fallback');
+            syncAria(el);
+          });
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

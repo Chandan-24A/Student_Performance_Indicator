@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Student Performance Indicator — Math Score Predictor</title>
+  <style>
+    :root {
+      --bg: #f6f7f9;
+      --surface: #ffffff;
+      --surface-subtle: #f0f4f8;
+      --text: #111827;
+      --text-muted: #4b5563;
+      --border: #d1d5db;
+      --primary: #0b57d0;
+      --primary-hover: #0842a0;
+      --primary-soft: #e8f0fe;
+      --accent: #0f766e;
+      --radius: 0.75rem;
+      --shadow: 0 1px 3px rgb(17 24 39 / 0.08), 0 8px 24px rgb(17 24 39 / 0.05);
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scrollbar-gutter: stable;
+    }
+
+    body {
+      margin: 0;
+      min-block-size: 100dvb;
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      line-height: 1.6;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 12% 10%, rgb(11 87 208 / 0.08), transparent 36%),
+        radial-gradient(circle at 88% 18%, rgb(15 118 110 / 0.08), transparent 34%),
+        var(--bg);
+    }
+
+    .container {
+      inline-size: min(100% - 2rem, 68rem);
+      margin-inline: auto;
+    }
+
+    /* Header */
+    .site-header {
+      background: rgb(255 255 255 / 0.9);
+      backdrop-filter: blur(8px);
+      border-block-end: 1px solid var(--border);
+      position: sticky;
+      inset-block-start: 0;
+      z-index: 10;
+    }
+
+    .nav-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: safe center;
+      justify-content: space-between;
+      gap: 1rem;
+      padding-block: 0.875rem;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.625rem;
+      font-weight: 700;
+      font-size: 1.05rem;
+      color: var(--text);
+      text-decoration: none;
+    }
+
+    .brand-badge {
+      display: grid;
+      place-items: center;
+      inline-size: 2.125rem;
+      block-size: 2.125rem;
+      border-radius: 0.5rem;
+      background: var(--primary);
+      color: #ffffff;
+      font-size: 0.9rem;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+    }
+
+    .nav-links {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem;
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    .nav-link {
+      display: inline-flex;
+      align-items: center;
+      min-block-size: 44px;
+      padding-inline: 0.875rem;
+      border-radius: 0.5rem;
+      color: var(--text-muted);
+      text-decoration: none;
+      font-weight: 500;
+    }
+
+    .nav-link:hover {
+      background: var(--surface-subtle);
+      color: var(--text);
+    }
+
+    .nav-link[aria-current="page"] {
+      color: var(--primary);
+      background: var(--primary-soft);
+      font-weight: 600;
+    }
+
+    /* Focus visibility */
+    :is(a, button):focus-visible {
+      outline: 3px solid var(--primary);
+      outline-offset: 2px;
+    }
+
+    /* Main Hero */
+    .hero {
+      padding-block: clamp(2.5rem, 6vw, 4.75rem) clamp(2rem, 4vw, 3rem);
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 2rem;
+      align-items: center;
+    }
+
+    @media (min-width: 52rem) {
+      .hero {
+        grid-template-columns: 1.25fr 0.75fr;
+      }
+    }
+
+    .eyebrow {
+      display: inline-block;
+      margin-block-end: 0.875rem;
+      padding: 0.25rem 0.75rem;
+      border-radius: 999px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-size: 0.875rem;
+      font-weight: 600;
+    }
+
+    h1 {
+      margin: 0 0 1rem;
+      font-size: clamp(2rem, 4vw, 3rem);
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+    }
+
+    .hero-copy {
+      margin: 0 0 1.75rem;
+      font-size: 1.075rem;
+      color: var(--text-muted);
+      max-inline-size: 56ch;
+    }
+
+    .cta-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.875rem;
+      align-items: center;
+    }
+
+    .btn-primary,
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-block-size: 48px;
+      padding-inline: 1.375rem;
+      border-radius: 0.625rem;
+      font-weight: 600;
+      font-size: 1rem;
+      text-decoration: none;
+      transition: background-color 150ms ease, border-color 150ms ease;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #ffffff;
+      border: 1px solid var(--primary);
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+      border-color: var(--primary-hover);
+    }
+
+    .btn-secondary {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .btn-secondary:hover {
+      background: var(--surface-subtle);
+    }
+
+    /* Quick Spec Card */
+    .spec-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.5rem;
+      box-shadow: var(--shadow);
+    }
+
+    .spec-card h2 {
+      margin: 0 0 1rem;
+      font-size: 1.1rem;
+    }
+
+    .spec-list {
+      margin: 0;
+      display: grid;
+      gap: 0.875rem;
+    }
+
+    .spec-item {
+      display: flex;
+      justify-content: space-between;
+      gap: 1rem;
+      padding-block-end: 0.75rem;
+      border-block-end: 1px solid var(--surface-subtle);
+    }
+
+    .spec-item:last-child {
+      padding-block-end: 0;
+      border-block-end: none;
+    }
+
+    .spec-item dt {
+      color: var(--text-muted);
+      font-size: 0.925rem;
+    }
+
+    .spec-item dd {
+      margin: 0;
+      font-weight: 600;
+      text-align: end;
+    }
+
+    /* Overview Grid */
+    .overview {
+      padding-block: 1rem 3.5rem;
+    }
+
+    .section-title {
+      margin: 0 0 1.25rem;
+      font-size: 1.5rem;
+    }
+
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 1.25rem;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.375rem;
+      box-shadow: var(--shadow);
+      display: grid;
+      grid-template-rows: auto 1fr;
+      gap: 0.5rem;
+    }
+
+    @supports (grid-template-rows: subgrid) {
+      .card {
+        grid-row: span 2;
+        grid-template-rows: subgrid;
+      }
+    }
+
+    .card h3 {
+      margin: 0;
+      font-size: 1.1rem;
+      color: var(--text);
+    }
+
+    .card p {
+      margin: 0;
+      color: var(--text-muted);
+      font-size: 0.95rem;
+    }
+
+    /* Footer */
+    .site-footer {
+      border-block-start: 1px solid var(--border);
+      background: var(--surface);
+      padding-block: 1.25rem;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+    }
+
+    .footer-inner {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .btn-primary,
+      .btn-secondary {
+        transition: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container nav-bar">
+      <a class="brand" href="{{ url_for('index') }}">
+        <span class="brand-badge" aria-hidden="true">SP</span>
+        <span>Student Performance</span>
+      </a>
+      <nav aria-label="Primary navigation">
+        <ul class="nav-links">
+          <li><a class="nav-link" href="{{ url_for('index') }}" aria-current="page">Home</a></li>
+          <li><a class="nav-link" href="{{ url_for('predict_datapoint') }}">Predict Math Score</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero" aria-labelledby="hero-heading">
+      <div>
+        <span class="eyebrow">End-to-End ML Project</span>
+        <h1 id="hero-heading">Predict Student Math Performance</h1>
+        <p class="hero-copy">
+          Estimate a student's mathematics exam score (0–100) from demographic background,
+          parental education, lunch plan, test preparation status, and reading and writing scores.
+        </p>
+        <div class="cta-group">
+          <a class="btn-primary" href="{{ url_for('predict_datapoint') }}">Open Prediction Form</a>
+          <a class="btn-secondary" href="#pipeline-overview">How It Works</a>
+        </div>
+      </div>
+
+      <aside class="spec-card" aria-label="Model summary">
+        <h2>Dataset &amp; Model Profile</h2>
+        <dl class="spec-list">
+          <div class="spec-item">
+            <dt>Target Output</dt>
+            <dd>Math Score (0–100)</dd>
+          </div>
+          <div class="spec-item">
+            <dt>Input Features</dt>
+            <dd>5 Categorical, 2 Numeric</dd>
+          </div>
+          <div class="spec-item">
+            <dt>Training Records</dt>
+            <dd>1,000 Students</dd>
+          </div>
+          <div class="spec-item">
+            <dt>Model Selection</dt>
+            <dd>GridSearchCV (R² Score)</dd>
+          </div>
+        </dl>
+      </aside>
+    </section>
+
+    <section class="overview" id="pipeline-overview" aria-labelledby="overview-heading">
+      <h2 class="section-title" id="overview-heading">Pipeline Overview</h2>
+      <div class="card-grid">
+        <article class="card">
+          <h3>1. Data Transformation</h3>
+          <p>
+            Applies median imputation and standard scaling to reading and writing scores, and
+            mode imputation with one-hot encoding to categorical student attributes.
+          </p>
+        </article>
+        <article class="card">
+          <h3>2. Multi-Model Tuning</h3>
+          <p>
+            Evaluates Linear Regression, Decision Tree, Random Forest, Gradient Boosting,
+            XGBoost, CatBoost, AdaBoost, and KNN with 3-fold cross-validation.
+          </p>
+        </article>
+        <article class="card">
+          <h3>3. Interactive Inference</h3>
+          <p>
+            Use the prediction form to enter student attributes and reading/writing scores
+            to generate an estimated math exam score immediately.
+          </p>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>Student Exam Performance Indicator</span>
+      <a href="{{ url_for('predict_datapoint') }}">Go to Prediction Form</a>
+    </div>
+  </footer>
+</body>
+</html>

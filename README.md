@@ -114,7 +114,3 @@ The server starts on `0.0.0.0:5000`:
 - **Prediction Form**: `http://127.0.0.1:5000/predictdata` (`templetes/home.html`)
 
 ---
-
-## Author
-
-- **Chandan Kumar Sahoo** (`sahoochandankumar96@gmail.com`)

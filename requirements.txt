@@ -6,5 +6,5 @@ scikit-learn
 jupyter
 catboost
 xgboost
-
+dill
 #-e .
